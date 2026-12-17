@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Lab | Unity Maths</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0c1017;--panel:#131923;--line:#273140;--muted:#99a8bd;--white:#edf2fa;--green:#7de5b0;--blue:#73abff;--yellow:#ffce78;--red:#ff808b}
+body{margin:0;background:var(--bg);color:var(--white);font:16px/1.55 system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#1a2230;border-radius:8px;padding:9px 14px;font-size:14px}
+button:hover{background:#273548}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+header{height:70px;display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--line);padding:0 26px;background:#10151e}
+.logo{width:36px;height:36px;display:grid;place-items:center;background:var(--green);border-radius:10px;color:#10271e}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.8px}
+.brand span{color:var(--green)}
+.small{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside{background:#10151e;border-right:1px solid var(--line);padding:23px 14px}
+.group{font-size:12px;color:var(--muted);letter-spacing:1.6px;font-weight:650;margin:25px 12px 10px;text-transform:uppercase}
+nav button{display:flex;text-align:left;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:transparent;padding:11px 10px;margin:3px 0;color:#bac7d9}
+nav button.active{background:#17352d;border-color:#285343;color:var(--green)}
+.num{font:13px monospace;opacity:.75}
+.progress{height:5px;border-radius:9px;background:#273140;overflow:hidden;margin-top:10px}
+#bar{height:100%;background:var(--green);transition:width .3s}
+.progressbox{padding:10px}
+main{padding:30px clamp(16px,3vw,48px);min-width:0;max-width:1500px;width:100%;margin:auto;margin-top:0}
+.eyebrow{color:var(--green);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+h1{margin:5px 0 8px;font-size:clamp(28px,3vw,39px);letter-spacing:-1.3px;line-height:1.2}
+h2{font-size:16px;margin:0;font-weight:650}
+p{margin:7px 0;color:#b6c4d6}
+#intro{max-width:790px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(255px,1fr);gap:16px;align-items:start}
+.panel{border-radius:13px;background:var(--panel);border:1px solid var(--line);overflow:hidden;min-width:0}
+.panelhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panelhead button{padding:5px 11px;font-size:13px}
+.live{display:flex;align-items:center;gap:6px;color:var(--green);font-size:12px}
+.live:before{content:"";width:6px;height:6px;background:var(--green);border-radius:50%}
+#plot{display:block;width:100%;background:#0d131d;touch-action:none;cursor:crosshair}
+.legend{display:flex;gap:17px;flex-wrap:wrap;padding:13px 18px;font-size:13px;color:#b7c3d5;border-top:1px solid var(--line)}
+.legend span{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.pad{padding:18px}
+.control{margin-bottom:20px}
+.row{display:flex;align-items:center;gap:10px}
+label{font-size:14px;font-weight:550}
+output{background:#0c121b;min-width:58px;text-align:center;padding:3px 8px;color:var(--blue);border:1px solid var(--line);border-radius:6px;font:15px monospace}
+input[type=range]{width:100%;accent-color:var(--green);margin:15px 0 0;cursor:pointer}
+.ends{display:flex;justify-content:space-between;font:12px monospace;color:var(--muted)}
+.result{border-top:1px solid var(--line);padding:16px 18px;background:#101a22}
+#value{font:600 24px/1.6 monospace;color:var(--green);overflow-wrap:anywhere}
+#formula{font:14px/1.6 monospace;color:#bac9db;margin-top:5px;overflow-wrap:anywhere}
+#explain{font-size:14px;line-height:1.6}
+.stack{display:grid;gap:16px;min-width:0}
+pre{margin:0;padding:18px;background:#0b1018;overflow:auto;font:14px/1.8 Consolas,monospace;tab-size:4;color:#dce6f5;min-height:130px}
+.type{color:#78d9c7}.keyword{color:#86afff}.comment{color:#8ba78f}.number{color:#ffce78}
+.codefooter{padding:11px 18px;font-size:13px;color:var(--muted)}
+.challenge{padding:19px;background:#13221f;border:1px solid #26483e;border-radius:13px}
+.challenge h2{color:var(--green)}
+.challenge p{font-size:15px}
+.primary{background:var(--green);color:#10251c;border-color:var(--green);font-weight:700}
+.primary:hover{background:#a4efc9}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#feedback{font-size:14px;margin-top:10px}
+#hint{font-size:14px;color:var(--yellow)}
+details{margin-top:16px;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+details p{font-size:15px}
+#use{font-size:14px}
+footer{display:flex;align-items:center;gap:10px;margin-top:25px;padding-bottom:20px}
+footer button:disabled{opacity:.35;cursor:default}
+#mobile{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:700px){header{padding:0 14px;height:60px}.layout{display:block}aside{display:none}aside.open{display:block}#mobile{display:block}.tagline{display:none}main{padding:22px 14px}.brand{font-size:18px}#download{font-size:12px;padding:7px}.logo{width:30px;height:30px}.grid{gap:13px}.panelhead{padding:12px}.pad{padding:15px}pre{font-size:13px}.legend{gap:10px}.small{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<button id="mobile" aria-label="Toggle lessons">☰</button>
+<div class="logo">
+<svg viewBox="0 0 32 32" width="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v22h22M5 27L25 7M14 7h11v11"/></svg>
+</div>
+<div class="brand">Vector<span>Lab</span></div>
+<span class="small tagline">Unity maths playground</span>
+<div class="spacer"></div>
+<button id="download">Download website</button>
+</header>
+<div class="layout">
+<aside id="sidebar">
+<div class="progressbox">
+<div class="row"><strong style="font-size:14px">Your progress</strong><div class="spacer"></div><span class="small" id="count"></span></div>
+<div class="progress"><div id="bar"></div></div>
+</div>
+<nav id="nav"></nav>
+<div style="padding:18px 10px">
+<div class="small">Progress is saved on this device when browser storage is available.</div>
+<button id="clear" style="margin-top:12px">Reset progress</button>
+</div>
+</aside>
+<main>
+<div id="category" class="eyebrow"></div>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div class="grid">
+<div class="stack">
+<section class="panel">
+<div class="panelhead"><h2>Interactive playground</h2><div class="spacer"></div><span class="live">Live</span><button id="reset">Reset</button></div>
+<svg id="plot" viewBox="0 0 560 390" role="img" aria-label="Interactive Cartesian vector diagram"></svg>
+<div class="legend" id="legend"></div>
+<div class="codefooter" id="dragHelp">Drag the highlighted point or adjust the inspector values.</div>
+</section>
+<section class="panel">
+<div class="panelhead"><span style="color:var(--green);font: bold 15px monospace">&lt;/&gt;</span><h2>Unity C#</h2><div class="spacer"></div><button id="copy">Copy code</button></div>
+<pre><code id="code"></code></pre>
+<div class="codefooter">Values update with the simulation. Use these snippets inside a Unity C# method with UnityEngine imported.</div>
+</section>
+</div>
+<div class="stack">
+<section class="panel">
+<div class="panelhead"><h2>Inspector</h2><div class="spacer"></div><span class="small">Parameters</span></div>
+<div class="pad" id="controls"></div>
+<div class="result">
+<div class="small" id="resultLabel">Result</div>
+<div id="value"></div>
+<div id="formula"></div>
+<p id="explain"></p>
+</div>
+</section>
+<section class="challenge">
+<div class="row"><h2>Try it yourself</h2><div class="spacer"></div><span id="badge" class="small"></span></div>
+<p id="task"></p>
+<div class="actions"><button class="primary" id="check">Check answer</button><button id="showHint">Hint</button></div>
+<div id="hint" hidden></div>
+<div id="feedback" role="status"></div>
+</section>
+<section class="panel">
+<div class="pad"><h2>In a game</h2><p id="use"></p></div>
+</section>
+</div>
+</div>
+<details><summary>How does the maths work?</summary><p id="maths"></p></details>
+<footer><button id="prev">Previous lesson</button><div class="spacer"></div><span class="small" id="position"></span><button class="primary" id="next">Next lesson</button></footer>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const green="#7de5b0",blue="#73abff",red="#ff808b",yellow="#ffce78",muted="#899bb3";
+const xy=(x=3,y=4)=>[["X component",-5,5,.5,x],["Y component",-5,5,.5,y]];
+const points=()=>[["A · X",-5,5,.5,-2],["A · Y",-5,5,.5,-1],["B · X",-5,5,.5,3],["B · Y",-5,5,.5,2]];
+const lessons=[
+{
+name:"Vector basics",intro:"A vector has a direction and a length. Change its X and Y components to see how they work together in 2D space.",
+controls:xy(),task:"Create a vector that moves 4 units left and 2 units up.",hint:"Left is negative X. Up is positive Y.",test:([x,y])=>x===-4&&y===2,
+use:"A movement input of (1, 0) moves a character right. An input of (0, 1) moves them up.",
+math:"A Vector2 stores two numbers, X and Y. When drawn from the origin, the arrow ends at (X, Y). A Vector3 adds a Z component for depth."
+},
+{
+name:"Addition",intro:"Add two vectors to combine movements. The second arrow starts where the first one ends.",
+controls:[["A · X",-3,3,.5,2],["A · Y",-3,3,.5,1],["B · X",-3,3,.5,1],["B · Y",-3,3,.5,3]],
+task:"Combine two non-zero vectors to reach (4, 2).",hint:"Try A = (2, 1). What must B contribute?",test:([a,b,c,d])=>a+c===4&&b+d===2&&(a||b)&&(c||d),
+use:"Combine a player's movement with a moving platform's velocity, provided both use the same units and coordinate space.",
+math:"Add corresponding components. (Ax, Ay) + (Bx, By) = (Ax + Bx, Ay + By). The sum is sometimes called the resultant vector."
+},
+{
+name:"Subtraction",intro:"Find the displacement from one object to another by subtracting the starting position from the target position.",
+controls:points(),task:"Position A and B so the displacement from A to B is (3, −2).",hint:"B should be 3 units right and 2 units below A.",test:([a,b,c,d])=>c-a===3&&d-b===-2,
+use:"An enemy can subtract its own position from the player's position to find which way to move.",
+math:"B − A = (Bx − Ax, By − Ay). Reversing the order reverses the direction of the arrow."
+},
+{
+name:"Magnitude",intro:"Magnitude measures the length of a vector. The horizontal and vertical components form a right-angled triangle.",
+controls:xy(2,3),task:"Create a diagonal vector with a magnitude of exactly 5.",hint:"Try the sides of a 3–4–5 triangle.",test:([x,y])=>x!==0&&y!==0&&Math.abs(Math.hypot(x,y)-5)<.001,
+use:"The magnitude of a velocity vector tells you how fast an object is moving.",
+math:"Use Pythagoras' theorem. Magnitude = √(X² + Y²). Squaring removes the sign of each component, so length is never negative."
+},
+{
+name:"Normalisation",intro:"Normalisation preserves direction while changing a non-zero vector's length to 1. Compare the original vector with its normalised version.",
+controls:xy(),task:"Set both components to 1. Compare the original length with the normalised length.",hint:"Use X = 1 and Y = 1 to simulate diagonal keyboard movement.",test:([x,y])=>x===1&&y===1,
+use:"Normalise keyboard movement before multiplying by speed to prevent faster diagonal movement. For analogue input, ClampMagnitude can preserve partial input.",
+math:"Divide each component by the magnitude. For (3, 4), the result is (0.6, 0.8). Unity returns zero when a vector is too small to normalise."
+},
+{
+name:"Distance",intro:"Move the player towards an enemy and change its detection radius. Watch when the distance becomes small enough to trigger detection.",
+controls:[["Player X",-5,5,.5,4],["Player Y",-5,5,.5,2],["Detection radius",1,5,.5,3]],
+task:"Set the detection radius to 5 and place the player exactly on its boundary, away from both axes.",hint:"A position of (3, 4) is exactly 5 units from the origin.",test:([x,y,r])=>r===5&&x!==0&&y!==0&&Math.abs(Math.hypot(x,y)-r)<.001,
+use:"Trigger an interaction prompt when a player approaches a door, pickup or non-player character.",
+math:"Distance(A, B) = magnitude(B − A). A comparison using <= includes the boundary. A distance check alone does not detect walls."
+},
+{
+name:"Dot product",intro:"Explore how an enemy can determine whether a player lies within its field of view. The enemy faces right.",
+controls:[["Player angle",-180,180,5,35],["Field of view",20,180,10,90]],
+task:"Set a 120° field of view and place the player on either edge of the vision cone.",hint:"The full field of view extends equally on both sides. Divide 120° by two.",test:([a,f])=>f===120&&Math.abs(a)===60,
+use:"A guard can use the dot product to check whether a player is within its viewing angle. A complete visibility system would also test distance and obstructions.",
+math:"For unit vectors, the dot product is cos(θ). A value of 1 means the same direction, 0 means perpendicular and −1 means opposite directions. Compare the result with cos(half the field of view)."
+},
+{
+name:"Lerp",intro:"Linear interpolation finds a position between a start and end point. Adjust t to control the fraction of the journey.",
+controls:[["Start X",-5,5,.5,-4],["End X",-5,5,.5,4],["Progress (t)",0,1,.01,.35]],
+task:"Keep the start at −4 and end at 4. Move the object to X = 2.",hint:"The journey is 8 units long. You need to travel 6 of them.",test:([a,b,t])=>a===-4&&b===4&&Math.abs(t-.75)<.001,
+use:"Move a platform between two fixed positions over a chosen duration by setting t to elapsed time divided by duration.",
+math:"Lerp(A, B, t) = A + (B − A) × t. Unity's Vector2.Lerp clamps t to the range 0–1. Repeatedly interpolating from the current position produces a different movement pattern."
+},
+{
+name:"MoveTowards",intro:"Move a fixed maximum distance towards a target without overshooting. Compare the step size with the distance remaining.",
+controls:[["Current X",-5,5,.5,-4],["Target X",-5,5,.5,4],["Maximum step",0,10,.25,2]],
+task:"Starting at −4, reach a target of 4 in a single step using the smallest possible step.",hint:"Calculate the distance between −4 and 4.",test:([a,b,s])=>a===-4&&b===4&&s===8,
+use:"An enemy can approach a player at a constant speed by using speed multiplied by Time.deltaTime as its maximum step each frame.",
+math:"MoveTowards advances by at most maxDistanceDelta. When the remaining distance is smaller than the step, it returns the target position."
+},
+{
+name:"Reflection",intro:"Aim a projectile at a horizontal surface and observe its reflected direction. The green arrow is the surface normal.",
+controls:[["Horizontal velocity",-5,5,.5,3],["Downward speed",.5,5,.5,4]],
+task:"Create an incoming velocity of (−3, −4) and observe the bounce.",hint:"Set horizontal velocity to −3 and downward speed to 4.",test:([x,y])=>x===-3&&y===4,
+use:"Calculate the bounce direction of a laser or projectile when it hits a wall using the collision surface normal.",
+math:"Reflection = incoming − 2 × dot(incoming, normal) × normal, where the normal has unit length. A horizontal surface reverses vertical velocity while preserving horizontal velocity."
+}
+];
+let current=0,v=[],done=[],raw="",drag=null,playing=null;
+try{const saved=JSON.parse(localStorage.getItem("vectorLabProgress1")||"[]");if(Array.isArray(saved))done=saved.filter(i=>Number.isInteger(i)&&i>=0&&i<lessons.length)}catch{}
+const fmt=n=>String(+n.toFixed(3));
+const vec=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+const f=n=>`${fmt(n)}f`;
+const cs=(x,y)=>`new Vector2(${f(x)}, ${f(y)})`;
+const X=x=>280+x*30,Y=y=>195-y*30;
+let drawing="";
+function line(x,y,a,b,color,width=2,dash=""){
+drawing+=`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(a)}" y2="${Y(b)}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+}
+function arrow(x,y,a,b,color,width=3){
+let dx=a-x,dy=b-y,m=Math.hypot(dx,dy);
+if(m<.001)return;
+let len=Math.min(.42,m*.45),u=dx/m,w=dy/m;
+line(x,y,a-u*len*.55,b-w*len*.55,color,width);
+let ax=a-u*len,ay=b-w*len;
+drawing+=`<polygon points="${X(a)},${Y(b)} ${X(ax-w*len*.45)},${Y(ay+u*len*.45)} ${X(ax+w*len*.45)},${Y(ay-u*len*.45)}" fill="${color}"/>`;
+}
+function dot(x,y,color,r=7){
+drawing+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${r+5}" fill="${color}" opacity=".13"/><circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${color}" stroke="#0d131d" stroke-width="2"/>`;
+}
+function label(x,y,t,c=muted,offset=-15){
+drawing+=`<text x="${Math.max(55,Math.min(505,X(x)))}" y="${Math.max(17,Math.min(377,Y(y)+offset))}" text-anchor="middle" fill="${c}" font-size="14" font-weight="600" font-family="system-ui" stroke="#0d131d" stroke-width="4" paint-order="stroke">${t}</text>`;
+}
+function circle(r,color,fill="none"){
+drawing+=`<circle cx="280" cy="195" r="${r*30}" fill="${fill}" stroke="${color}" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+}
+function grid(){
+drawing="";
+for(let i=-9;i<=9;i++){
+line(i,-6.5,i,6.5,i===0?"#53657c":"#202b3b",i===0?1.4:1);
+if(i&&Math.abs(i)<9)drawing+=`<text x="${X(i)}" y="213" text-anchor="middle" font-size="12" fill="#8293aa">${i}</text>`;
+}
+for(let i=-6;i<=6;i++){
+line(-9.3,i,9.3,i,i===0?"#53657c":"#202b3b",i===0?1.4:1);
+if(i)drawing+=`<text x="268" y="${Y(i)+4}" text-anchor="end" font-size="12" fill="#8293aa">${i}</text>`;
+}
+label(8,0,"X",muted,-10);label(.65,5.7,"Y",muted,0);
+}
+function legend(items){
+$("legend").innerHTML=items.map(([c,t])=>`<span><i class="dot" style="background:${c}"></i>${t}</span>`).join("");
+}
+function result(title,value,formula,explain,code){
+$("resultLabel").textContent=title;$("value").textContent=value;$("formula").textContent=formula;$("explain").textContent=explain;
+raw=code;
+$("code").innerHTML=code.split("\n").map(l=>{
+let safe=l.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+if(l.trim().startsWith("//"))return `<span class="comment">${safe}</span>`;
+return safe.replace(/\b(Vector2|Mathf|Time)\b/g,'<span class="type">$1</span>').replace(/\b(float|bool)\b/g,'<span class="keyword">$1</span>').replace(/\b(\d+\.?\d*f?)\b/g,'<span class="number">$1</span>');
+}).join("\n");
+}
+function render(){
+grid();
+let [a,b,c,d]=v,m=Math.hypot(a,b),nx=m?a/m:0,ny=m?b/m:0;
+v.forEach((n,i)=>{$("out"+i).textContent=fmt(n)+(current===6?"°":"");$("in"+i).value=n});
+if([0,3,4].includes(current)){
+line(0,0,a,0,red,2.5,"6 4");line(a,0,a,b,blue,2.5,"6 4");
+arrow(0,0,a,b,current===4?muted:yellow,3.5);
+dot(a,b,yellow,6);dot(0,0,"#d9e3f3",4);
+label(a,b,vec(a,b),yellow);
+legend([[red,"X component"],[blue,"Y component"],[yellow,"Vector"]]);
+if(current===0)result("Vector2",vec(a,b),`Length = ${fmt(m)}`,"The arrow starts at the origin and ends at your chosen coordinates.",`Vector2 move = ${cs(a,b)};\n\n// Horizontal and vertical components\nfloat x = move.x;\nfloat y = move.y;`);
+if(current===3)result("Magnitude",fmt(m),`√((${fmt(a)})² + (${fmt(b)})²)`,"The diagonal length is calculated from the two perpendicular components.",`Vector2 move = ${cs(a,b)};\nfloat length = move.magnitude;\n\n// Length = ${fmt(m)}`);
+if(current===4){
+circle(1,green);arrow(0,0,nx,ny,green,4);
+legend([[yellow,"Original"],[green,"Normalised"],[muted,"Unit circle"]]);
+result("Normalised vector",vec(nx,ny),`Length: ${fmt(m)} → ${m?1:0}`,m?"The direction stays the same. Only the length changes.":"A zero vector has no direction and remains zero.",`Vector2 move = ${cs(a,b)};\nVector2 direction = move.normalized;\n\n// Direction = ${vec(nx,ny)}`);
+}
+}else if(current===1){
+arrow(0,0,a,b,blue);arrow(a,b,a+c,b+d,red);arrow(0,0,a+c,b+d,green,3.5);
+dot(a,b,blue);dot(a+c,b+d,green);label(a,b,"A",blue,23);label(a+c,b+d,"A + B",green);
+legend([[blue,"Vector A"],[red,"Vector B"],[green,"Result"]]);
+result("A + B",vec(a+c,b+d),`${vec(a,b)} + ${vec(c,d)}`,"Adding the two movements gives the final displacement.",`Vector2 a = ${cs(a,b)};\nVector2 b = ${cs(c,d)};\nVector2 total = a + b;\n\n// Total = ${vec(a+c,b+d)}`);
+}else if(current===2){
+arrow(a,b,c,d,yellow);dot(a,b,blue);dot(c,d,red);label(a,b,"A "+vec(a,b),blue,25);label(c,d,"B "+vec(c,d),red);
+legend([[blue,"Start A"],[red,"Target B"],[yellow,"Displacement"]]);
+result("B − A",vec(c-a,d-b),`${vec(c,d)} − ${vec(a,b)}`,"The result points from A towards B.",`Vector2 start = ${cs(a,b)};\nVector2 target = ${cs(c,d)};\nVector2 direction = target - start;\n\n// Displacement = ${vec(c-a,d-b)}`);
+}else if(current===5){
+let inside=m<=c;
+circle(c,inside?green:red,inside?"#7de5b012":"#ff808b0b");
+line(0,0,a,b,yellow,2,"5 5");dot(0,0,red,10);dot(a,b,blue,9);label(0,0,"Enemy",red,28);label(a,b,"Player",blue);
+legend([[blue,"Player"],[red,"Enemy"],[yellow,"Distance"]]);
+result("Player distance",fmt(m)+" units",`${fmt(m)} ${inside?"≤":">"} ${fmt(c)}`,inside?"Player detected within the radius.":"Player is outside the detection radius.",`Vector2 enemy = Vector2.zero;\nVector2 player = ${cs(a,b)};\nfloat radius = ${f(c)};\n\nfloat distance = Vector2.Distance(enemy, player);\nbool detected = distance <= radius;\n\n// Detected: ${inside}`);
+}else if(current===6){
+let rad=a*Math.PI/180,half=b*Math.PI/360,dp=Math.cos(rad),threshold=Math.cos(half),inside=dp>=threshold-1e-7;
+let px=4.6*Math.cos(rad),py=4.6*Math.sin(rad),r=5.5;
+let col=inside?green:red;
+drawing+=`<path d="M280 195 L${X(r*Math.cos(half))} ${Y(r*Math.sin(half))} A165 165 0 0 1 ${X(r*Math.cos(half))} ${Y(-r*Math.sin(half))} Z" fill="${col}17" stroke="${col}" stroke-width="1.5"/>`;
+circle(4.6,"#45566c");arrow(0,0,5.4,0,green);arrow(0,0,px,py,yellow);
+dot(0,0,red,10);dot(px,py,blue,9);label(px,py,"Player",blue);label(0,0,"Enemy",red,27);
+legend([[green,"Facing direction"],[yellow,"To player"],[blue,"Player"]]);
+result("Dot product",fmt(dp),`Threshold = ${fmt(threshold)}`,inside?"Player is inside the viewing angle.":"Player is outside the viewing angle.",`Vector2 forward = Vector2.right;\nfloat angle = ${f(a)} * Mathf.Deg2Rad;\nVector2 direction = new Vector2(\n    Mathf.Cos(angle), Mathf.Sin(angle)\n);\n\nfloat dot = Vector2.Dot(forward, direction);\nfloat limit = Mathf.Cos(${f(b/2)} * Mathf.Deg2Rad);\nbool visible = dot >= limit - 0.0000001f;\n\n// Visible: ${inside}`);
+}else if(current===7||current===8){
+let lerp=current===7,t=lerp?a+(b-a)*c:a+Math.sign(b-a)*Math.min(Math.abs(b-a),c);
+line(a,0,b,0,muted,5,"6 6");line(a,0,t,0,green,5);
+dot(a,0,blue);dot(b,0,red);dot(t,0,yellow,10);
+label(a,0,"A",blue,37);label(b,0,"B",red,55);label(t,0,"X = "+fmt(t),yellow,-25);
+legend([[blue,"Start"],[red,"Target"],[yellow,"Result"]]);
+result(lerp?"Interpolated position":"Next position",vec(t,0),lerp?`${fmt(c*100)}% of the journey`:`Remaining: ${fmt(Math.abs(b-t))}`,lerp?"t represents a fraction of the distance between the two fixed points.":Math.abs(t-b)<.001?"The target has been reached.":"The object advances by the specified maximum step.",`Vector2 start = ${cs(a,0)};\nVector2 target = ${cs(b,0)};\n\nVector2 position = Vector2.${lerp?"Lerp":"MoveTowards"}(\n    start, target, ${f(c)}\n);\n\n// Position = ${vec(t,0)}`);
+}else{
+line(-8,0,8,0,muted,6);arrow(0,0,0,3,green);arrow(-a,b,0,0,blue,3.5);arrow(0,0,a,b,yellow,3.5);
+dot(-a,b,blue);label(-a,b,"Incoming",blue);label(a,b,"Reflected",yellow,25);label(0,3,"Normal",green);
+legend([[blue,"Incoming"],[green,"Surface normal"],[yellow,"Reflected"]]);
+result("Reflected velocity",vec(a,b),`${vec(a,-b)} → ${vec(a,b)}`,"The horizontal component stays the same and vertical movement reverses.",`Vector2 incoming = ${cs(a,-b)};\nVector2 normal = Vector2.up;\nVector2 bounce = Vector2.Reflect(incoming, normal);\n\n// Bounce = ${vec(a,b)}`);
+}
+$("plot").innerHTML=drawing;
+$("plot").setAttribute("aria-label",lessons[current].name+": "+$("value").textContent+". "+$("explain").textContent);
+}
+function navigation(){
+let html="";
+lessons.forEach((l,i)=>{
+if(i===0||i===5)html+=`<div class="group">${i===0?"Foundations":"Gameplay maths"}</div>`;
+html+=`<button data-index="${i}" class="${current===i?"active":""}" ${current===i?'aria-current="page"':""}><span class="num">${String(i+1).padStart(2,"0")}</span>${l.name}<span class="spacer"></span>${done.includes(i)?'<span style="color:var(--green)">✓</span>':""}</button>`;
+});
+$("nav").innerHTML=html;
+$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>load(+b.dataset.index));
+$("count").textContent=`${done.length}/${lessons.length}`;
+$("bar").style.width=done.length/lessons.length*100+"%";
+$("badge").textContent=done.includes(current)?"Completed ✓":"";
+}
+function stop(){if(playing!==null){cancelAnimationFrame(playing);playing=null}if($("play"))$("play").textContent="Animate";}
+function changed(){stop();$("feedback").textContent="";render()}
+function load(i){
+stop();current=i;let l=lessons[i];v=l.controls.map(c=>c[4]);
+$("title").textContent=l.name;
+$("category").textContent=(i<5?"Foundations":"Gameplay maths")+" / Lesson "+String(i+1).padStart(2,"0");
+["intro","task","hint","maths","use"].forEach(key=>$(key).textContent=l[key]);
+$("hint").hidden=true;$("feedback").textContent="";
+$("controls").innerHTML=l.controls.map(([name,min,max,step,val],j)=>`<div class="control"><div class="row"><label for="in${j}">${name}</label><div class="spacer"></div><output id="out${j}" for="in${j}"></output></div><input type="range" id="in${j}" min="${min}" max="${max}" step="${step}" value="${val}"><div class="ends"><span>${min}</span><span>${max}</span></div></div>`).join("");
+l.controls.forEach((_,j)=>$("in"+j).oninput=e=>{v[j]=+e.target.value;changed()});
+if(i===7){
+$("controls").insertAdjacentHTML("beforeend",'<button id="play">Animate</button>');
+$("play").onclick=()=>{
+if(playing!==null){stop();return}
+$("play").textContent="Pause";
+if(v[2]>=1)v[2]=0;
+let start=performance.now()-v[2]*4000;
+function frame(now){v[2]=Math.min(1,Math.round((now-start)/40)/100);render();if(v[2]<1)playing=requestAnimationFrame(frame);else stop()}
+playing=requestAnimationFrame(frame);
+};
+}
+$("dragHelp").textContent=i===1?"Drag the green endpoint to change vector B.":i===2?"Drag either position to change the displacement.":i===7?"Drag horizontally to change interpolation progress.":i===8?"Drag horizontally to change the maximum step.":i===6?"Drag the player around the enemy to change its angle.":i===9?"Drag the incoming point to change its velocity.":"Drag the point or use the inspector sliders.";
+$("position").textContent=`${i+1} / ${lessons.length}`;
+$("prev").disabled=i===0;
+$("next").textContent=i===lessons.length-1?"Back to basics":"Next lesson";
+$("sidebar").classList.remove("open");
+document.querySelector("details").open=false;
+navigation();render();
+window.scrollTo(0,0);
+}
+function setValue(i,n){
+let [,min,max,step]=lessons[current].controls[i];
+v[i]=+Math.max(min,Math.min(max,Math.round(n/step)*step)).toFixed(4);
+}
+function coords(e){
+let p=$("plot").createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+let q=p.matrixTransform($("plot").getScreenCTM().inverse());
+return [(q.x-280)/30,(195-q.y)/30];
+}
+function move(e){
+if(drag===null)return;
+let [x,y]=coords(e);
+if(current===6)setValue(0,Math.atan2(y,x)*180/Math.PI);
+else if(current===7){if(v[1]!==v[0])setValue(2,(x-v[0])/(v[1]-v[0]))}
+else if(current===8)setValue(2,Math.abs(x-v[0]));
+else if(current===1){setValue(2,x-v[0]);setValue(3,y-v[1])}
+else if(current===9){setValue(0,-x);setValue(1,y)}
+else{setValue(drag,x);setValue(drag+1,y)}
+changed();
+}
+$("plot").onpointerdown=e=>{
+$("plot").setPointerCapture(e.pointerId);
+let [x,y]=coords(e);
+drag=current===2&&Math.hypot(x-v[2],y-v[3])<Math.hypot(x-v[0],y-v[1])?2:0;move(e);
+};
+$("plot").onpointermove=move;
+$("plot").onpointerup=$("plot").onpointercancel=$("plot").onlostpointercapture=()=>drag=null;
+$("prev").onclick=()=>load(Math.max(0,current-1));
+$("next").onclick=()=>load((current+1)%lessons.length);
+$("reset").onclick=()=>load(current);
+$("showHint").onclick=()=>$("hint").hidden=!$("hint").hidden;
+$("mobile").onclick=()=>$("sidebar").classList.toggle("open");
+function save(){try{localStorage.setItem("vectorLabProgress1",JSON.stringify(done))}catch{}}
+$("check").onclick=()=>{
+let ok=lessons[current].test(v);
+$("feedback").style.color=ok?green:yellow;
+$("feedback").textContent=ok?"Correct! Challenge completed.":"Not quite. Check your values or reveal the hint.";
+if(ok&&!done.includes(current)){done.push(current);save();navigation()}
+};
+$("clear").onclick=()=>{if(confirm("Clear all completed challenges?")){done=[];save();navigation();$("feedback").textContent=""}};
+$("copy").onclick=async()=>{
+try{await navigator.clipboard.writeText(raw);$("copy").textContent="Copied ✓"}
+catch{let range=document.createRange();range.selectNodeContents($("code"));let selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$("copy").textContent="Selected — copy manually"}
+setTimeout(()=>$("copy").textContent="Copy code",2200);
+};
+$("download").onclick=()=>{
+let doc=document.documentElement.cloneNode(true);
+["nav","controls","plot","code","legend","feedback","badge","count"].forEach(id=>doc.querySelector("#"+id).innerHTML="");
+doc.querySelector("#bar").style.width="0";
+doc.querySelector("#sidebar").classList.remove("open");
+let blob=new Blob(["<!DOCTYPE html>\n"+doc.outerHTML],{type:"text/html"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");a.href=url;a.download="index.html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+load(0);
+</script>
+</body>
+</html>
